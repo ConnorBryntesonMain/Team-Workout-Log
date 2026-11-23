@@ -8,7 +8,8 @@
     "dev": "node --watch src/server.js",
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage",
-    "test:integration": "node --test integration/api.js"
+    "test:integration": "node --test integration/api.js",
+    "lint": "oxlint"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -18,5 +19,8 @@
     "express-session": "^1.18.1",
     "package.json": "^0.0.0",
     "pg": "^8.23.0"
+  },
+  "devDependencies": {
+    "oxlint": "^1.95.0"
   }
 }

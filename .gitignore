@@ -11,3 +11,9 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 server/src/logs/
+
+# CI reports
+junit*.xml
+coverage/
+*coverage.txt
+lcov.info
