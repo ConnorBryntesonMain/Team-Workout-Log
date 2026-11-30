@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const API_URL = "http://localhost:3000/api/auth";
+const API_URL = "/api/auth";
 
 export default function ForgotPassword({ onSwitchToLogin }) {
   const [email, setEmail] = useState("");

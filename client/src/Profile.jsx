@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:3000/api/auth";
+const API_URL = "/api/auth";
 
 export default function Profile({ onLoggedOut }) {
   const [user, setUser] = useState(null);
