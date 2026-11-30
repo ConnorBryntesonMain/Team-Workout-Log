@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import writeExcelFile from "write-excel-file/browser";
 import "./App.css";
 
-const API_URL = "http://localhost:3000/api/workouts";
+const API_URL = "/api/workouts";
 
 const EMPTY_ROW = { exercise: "", sets: 3, reps: "" };
 

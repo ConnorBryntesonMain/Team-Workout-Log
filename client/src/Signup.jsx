@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const API_URL = "http://localhost:3000/api/auth";
+const API_URL = "/api/auth";
 
 const SECURITY_QUESTIONS = [
   "What was the name of your first pet?",

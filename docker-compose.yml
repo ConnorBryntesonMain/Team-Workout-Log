@@ -43,6 +43,9 @@ services:
     depends_on:
       - server
 
+    environment:
+      API_PROXY: http://server:3000
+
     ports:
       - "5173:5173"
 

@@ -2,8 +2,8 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { LogTable, downloadLog } from "./Workouts.jsx";
 import "./App.css";
 
-const API_URL = "http://localhost:3000/api/auth";
-const WORKOUTS_URL = "http://localhost:3000/api/workouts";
+const API_URL = "/api/auth";
+const WORKOUTS_URL = "/api/workouts";
 
 export default function Team() {
   const [athletes, setAthletes] = useState(null);
