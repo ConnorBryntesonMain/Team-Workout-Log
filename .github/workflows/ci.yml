@@ -1,0 +1,118 @@
+name: CI
+
+# push covers every branch push and every merge into main; pull_request covers PRs.
+on:
+  push:
+  pull_request:
+
+# checks: write lets the test reporter publish a "Tests" check with per-test results.
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: team_workout_log
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npx oxlint -f github
+      - name: Unit tests + coverage
+        run: >-
+          npm run test:coverage --
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=junit-unit.xml
+          --test-reporter=lcov --test-reporter-destination=lcov.info
+          | tee unit.coverage.txt
+      - name: Integration tests
+        run: >-
+          npm run test:integration --
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=junit-integration.xml
+      - name: Coverage summary
+        if: always()
+        run: |
+          echo '### Server coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/start of coverage report/,/end of coverage report/p' unit.coverage.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Server tests
+          path: server/junit-*.xml
+          reporter: java-junit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-reports
+          path: |
+            server/junit-*.xml
+            server/lcov.info
+
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npx oxlint -f github
+      - name: Tests + coverage
+        run: >-
+          npm run test:coverage --
+          --reporter=default --reporter=junit --outputFile.junit=junit.xml
+          --coverage.reporter=text --coverage.reporter=lcov
+          | tee coverage.txt
+      - name: Coverage summary
+        if: always()
+        run: |
+          echo '### Client coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/% Coverage report/,$p' coverage.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Client tests
+          path: client/junit.xml
+          reporter: java-junit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: client-reports
+          path: |
+            client/junit.xml
+            client/coverage/
