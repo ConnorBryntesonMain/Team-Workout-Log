@@ -150,7 +150,9 @@ Open http://localhost:5173.
 
 ## Deployment
 
-Production runs as a single Render web service: the React app is built to `client/dist` and served by Express alongside the API. Set these environment variables on Render: `DATABASE_URL` (Neon pooled connection string), `SESSION_SECRET`, and `NODE_ENV=production` (enables secure cookies). Load `server/db/schema.sql` into Neon once before first deploy.
+Production runs as a single Render web service from a Docker image: the root `Dockerfile` builds the React app to `client/dist` and Express serves it alongside the API. Every push to `main` that passes CI builds the image, smoke tests it, pushes it to `ghcr.io/connorbryntesonmain/team-workout-log`, and triggers Render's deploy hook with that image (the `deploy` job in `.github/workflows/ci.yml`).
+
+Render setup (one time): create the service as **Deploy an existing image** from `ghcr.io/connorbryntesonmain/team-workout-log:latest`, set **Auto-Deploy** to Off, set **Health Check Path** to `/health`, and add the service's Deploy Hook URL as the GitHub secret `RENDER_DEPLOY_HOOK_URL`. Set these environment variables on Render: `DATABASE_URL` (Neon pooled connection string) and `SESSION_SECRET`. Load `server/db/schema.sql` into Neon once before first deploy.
 
 ## Verification Guide (for the TA)
 
