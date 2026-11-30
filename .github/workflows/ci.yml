@@ -118,6 +118,7 @@ jobs:
             client/coverage/
 
   docker-compose:
+    needs: [server, client]
     runs-on: ubuntu-latest
 
     steps:
@@ -129,22 +130,11 @@ jobs:
       - name: Start compose stack
         run: docker compose up -d
 
-      - name: Wait for startup
-        run: sleep 30
-
-      - name: Check running containers
-        run: |
-          docker compose ps
-
-          test "$(docker compose ps -q db | wc -l)" -eq 1
-          test "$(docker compose ps -q server | wc -l)" -eq 1
-          test "$(docker compose ps -q client | wc -l)" -eq 1
-
       - name: Verify server responds
-        run: curl --fail http://localhost:3000/health
+        run: curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000/health
 
       - name: Verify client responds
-        run: curl --fail http://localhost:5173/health
+        run: curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:5173/health
 
       - name: Show logs on failure
         if: failure()
@@ -153,3 +143,52 @@ jobs:
       - name: Shutdown
         if: always()
         run: docker compose down -v
+
+  # main only: build the production image, smoke test it, push to GHCR, and point Render at it.
+  deploy:
+    needs: [server, client, docker-compose]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: team_workout_log
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+
+      - name: Smoke test image
+        run: |
+          docker run -d --name app --network host \
+            -e DB_HOST=localhost -e DB_PORT=5432 -e DB_USER=postgres -e DB_PASSWORD=postgres \
+            -e DB_NAME=team_workout_log -e SESSION_SECRET=ci "$IMAGE:$GITHUB_SHA"
+          curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000/health
+          curl --fail --silent http://localhost:3000/ | grep -q '<div id="root">'
+
+      - name: Show app logs on failure
+        if: failure()
+        run: docker logs app
+
+      - name: Push to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+      - name: Deploy to Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent -X POST "$RENDER_DEPLOY_HOOK_URL&imgURL=$(jq -rn --arg u "$IMAGE:$GITHUB_SHA" '$u|@uri')"
