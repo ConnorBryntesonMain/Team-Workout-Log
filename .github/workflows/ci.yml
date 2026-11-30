@@ -152,6 +152,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # Job-level so the Render step's `if` can see it; the step is skipped until the secret is added.
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
     services:
       postgres:
         image: postgres:16
@@ -189,6 +192,5 @@ jobs:
           docker push "$IMAGE:latest"
 
       - name: Deploy to Render
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
         run: curl --fail --silent -X POST "$RENDER_DEPLOY_HOOK_URL&imgURL=$(jq -rn --arg u "$IMAGE:$GITHUB_SHA" '$u|@uri')"
