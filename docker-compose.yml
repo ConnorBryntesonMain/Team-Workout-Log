@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16
+    container_name: workout-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: team_workout_log
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  server:
+    build: ./server
+    container_name: workout-server
+    restart: unless-stopped
+
+    depends_on:
+      - db
+
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: team_workout_log
+      SESSION_SECRET: change-me
+
+    ports:
+      - "3000:3000"
+
+  client:
+    build: ./client
+    container_name: workout-client
+    restart: unless-stopped
+
+    depends_on:
+      - server
+
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
