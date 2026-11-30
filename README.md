@@ -65,14 +65,16 @@ Load the demo accounts (safe to run more than once):
 psql -h localhost -U postgres -d team_workout_log -f server/db/seed.sql
 ```
 
-You should see `INSERT 0 2` (or `INSERT 0 0` if they already exist). This creates:
+You should see `INSERT 0 2` then `INSERT 0 1` (`INSERT 0 0` for the workout if it already exists). This creates:
 
-| Email | Password | Role | Coach code |
-|-------|----------|------|------------|
-| `coach@demo.com` | `password123` | coach | `123456` |
-| `athlete@demo.com` | `password123` | athlete | — |
+| Email | Password | Role | Coach code | Team |
+|-------|----------|------|------------|------|
+| `coach@demo.com` | `password123` | coach | `123456` | — |
+| `athlete@demo.com` | `password123` | athlete | — | Demo Coach (`123456`) |
 
-**Already had a database from an earlier version?** Re-running `schema.sql` is safe and creates any missing tables (such as the workout tables), and adds the security-question columns to `users`, but otherwise never changes an existing table. Accounts created before security questions (including the demo accounts) can't use "Forgot password?". If `users` predates coach codes, either add the new columns:
+Both accounts use the security question "What was the name of your first pet?" with answer `fluffy`, so "Forgot password?" works. The coach also gets a starter workout, "Full Body A".
+
+**Already had a database from an earlier version?** Re-running `schema.sql` is safe and creates any missing tables (such as the workout tables), and adds the security-question columns to `users`, but otherwise never changes an existing table. Accounts created before security questions can't use "Forgot password?" (re-run `seed.sql` to restore the demo accounts' question). If `users` predates coach codes, either add the new columns:
 
 ```bash
 psql -h localhost -U postgres -d team_workout_log -c "ALTER TABLE users ADD COLUMN IF NOT EXISTS coach_code VARCHAR(6) NOT NULL DEFAULT '000000', ADD COLUMN IF NOT EXISTS athlete_code VARCHAR(6);"
@@ -176,16 +178,26 @@ With the database, server, and frontend running as above:
 
 ### Running tests
 
-The server has unit tests for the auth and workout API routes. They use Node's built-in test runner and a stubbed database, so you don't need PostgreSQL or a `.env` file to run them.
+There are three test suites. See [docs/TESTING.md](docs/TESTING.md) for what each test checks and the latest coverage numbers.
 
-From `server/` (run `npm install` first if you haven't):
+| Suite | Where | Command | Needs |
+|-------|-------|---------|-------|
+| Server unit tests (73) | `server/` | `npm test` (or `npm run test:coverage`) | Nothing: the database is stubbed |
+| Server integration tests (27) | `server/` | `npm run test:integration` | PostgreSQL and `server/.env`. Uses its own `<DB_NAME>_test` database, which it creates and empties itself. |
+| Client unit tests (85) | `client/` | `npm test` (or `npm run test:coverage`) | Nothing: `fetch` is stubbed |
+
+Run `npm install` in each folder first if you haven't. If you installed the client before coverage was added, run `npm install` in `client/` again to get `@vitest/coverage-v8`.
 
 ```bash
-npm test                 # run all tests
-npm run test:coverage    # run all tests and print a coverage report
-```
+# Server (from server/)
+npm test                    # unit tests
+npm run test:coverage       # unit tests + coverage report
+npm run test:integration    # integration tests (needs PostgreSQL)
 
-A passing run ends with `# pass 70` and `# fail 0`. See [docs/TESTING.md](docs/TESTING.md) for what each test checks, how the database is stubbed, and the latest coverage numbers.
+# Client (from client/)
+npm test                    # unit tests
+npm run test:coverage       # unit tests + coverage report
+```
 
 ### Troubleshooting
 
