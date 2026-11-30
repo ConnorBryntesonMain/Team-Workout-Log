@@ -1,1 +1,32 @@
 {"timestamp":"2026-10-30T16:56:32.820Z","event":"LOGIN_SUCCESS","userId":2,"role":"coach","ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"}
+{"timestamp":"2026-10-30T17:09:32.843Z","event":"REGISTER_SUCCESS","userId":10,"role":"coach","ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"}
+{"timestamp":"2026-10-30T17:19:40.462Z","event":"REGISTER_SUCCESS","userId":11,"role":"athlete","ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"}
+{"timestamp":"2026-10-30T17:20:36.306Z","event":"LOGIN_SUCCESS","userId":3,"role":"athlete","ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"}
+{"timestamp":"2026-10-30T17:24:37.071Z","event":"LOGIN_SUCCESS","userId":2,"role":"coach","ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"}
+{"timestamp":"2026-11-30T04:40:32.070Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"missing required fields","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.079Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"missing required fields","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.084Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"invalid role","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.221Z","event":"REGISTER_SUCCESS","userId":4,"role":"athlete","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.469Z","event":"REGISTER_SUCCESS","userId":5,"ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.593Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"email already registered","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.600Z","event":"LOGIN_FAILED","email":"a@b.com","reason":"unknown email","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.603Z","event":"LOGIN_FAILED","email":"a@b.com","reason":"wrong password","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:40:32.607Z","event":"LOGIN_SUCCESS","userId":4,"ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.185Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"missing required fields","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.196Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"missing required fields","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.201Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"invalid role","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.332Z","event":"REGISTER_SUCCESS","userId":4,"role":"athlete","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.582Z","event":"REGISTER_SUCCESS","userId":5,"ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.707Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"email already registered","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.713Z","event":"LOGIN_FAILED","email":"a@b.com","reason":"unknown email","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.717Z","event":"LOGIN_FAILED","email":"a@b.com","reason":"wrong password","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:41:36.722Z","event":"LOGIN_SUCCESS","userId":4,"ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:22.783Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"missing required fields","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:22.794Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"missing required fields","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:22.801Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"invalid role","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:22.931Z","event":"REGISTER_SUCCESS","userId":4,"role":"athlete","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:23.178Z","event":"REGISTER_SUCCESS","userId":5,"ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:23.302Z","event":"REGISTER_FAILED","email":"a@b.com","reason":"email already registered","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:23.308Z","event":"LOGIN_FAILED","email":"a@b.com","reason":"unknown email","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:23.312Z","event":"LOGIN_FAILED","email":"a@b.com","reason":"wrong password","ip":"::1","userAgent":"node"}
+{"timestamp":"2026-11-30T04:42:23.316Z","event":"LOGIN_SUCCESS","userId":4,"ip":"::1","userAgent":"node"}
