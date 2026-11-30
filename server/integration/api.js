@@ -1,6 +1,7 @@
 // Integration tests: the real server (src/server.js) against a real PostgreSQL test database.
 // Each test starts from empty tables and talks to the server over HTTP with real session cookies.
-// Run with `npm run test:integration`. Uses the DB_* settings in .env, with DB_NAME + "_test".
+// Run with `npm run test:integration`. Uses the DB_* settings in .env, with DB_NAME + "_test",
+// or TEST_DATABASE_URL (e.g. a throwaway Neon branch) when set.
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -10,11 +11,17 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import bcrypt from "bcrypt";
 import pg from "pg";
 
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const TEST_DB = process.env.TEST_DB_NAME || `${process.env.DB_NAME}_test`;
 // The tests empty every table; never point them at a real database.
-assert.match(TEST_DB, /_test$/, `refusing to run against "${TEST_DB}": the name must end in _test`);
+const host = (url) => url && new URL(url).hostname.replace("-pooler", "");
+if (TEST_URL) {
+  assert.notEqual(host(TEST_URL), host(process.env.DATABASE_URL), "TEST_DATABASE_URL must not be the app's DATABASE_URL");
+} else {
+  assert.match(TEST_DB, /_test$/, `refusing to run against "${TEST_DB}": the name must end in _test`);
+}
 
-const connection = (database) => ({
+const connection = (database) => TEST_URL ? { connectionString: TEST_URL } : ({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
   user: process.env.DB_USER,
@@ -27,11 +34,13 @@ let server;
 let baseUrl;
 
 before(async () => {
-  const admin = new pg.Client(connection("postgres"));
-  await admin.connect();
-  const { rowCount } = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [TEST_DB]);
-  if (rowCount === 0) await admin.query(`CREATE DATABASE "${TEST_DB}"`);
-  await admin.end();
+  if (!TEST_URL) {
+    const admin = new pg.Client(connection("postgres"));
+    await admin.connect();
+    const { rowCount } = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [TEST_DB]);
+    if (rowCount === 0) await admin.query(`CREATE DATABASE "${TEST_DB}"`);
+    await admin.end();
+  }
 
   db = new pg.Client(connection(TEST_DB));
   await db.connect();
@@ -46,7 +55,8 @@ before(async () => {
   baseUrl = `http://localhost:${port}`;
   server = spawn(process.execPath, ["src/server.js"], {
     cwd: new URL("..", import.meta.url),
-    env: { ...process.env, DB_NAME: TEST_DB, PORT: String(port), NODE_ENV: "test", SESSION_SECRET: "test-secret" },
+    // DATABASE_URL beats DB_* in src/db.js; "" (dotenv won't overwrite it) keeps the server off the app's database.
+    env: { ...process.env, DATABASE_URL: TEST_URL || "", DB_NAME: TEST_DB, PORT: String(port), NODE_ENV: "test", SESSION_SECRET: "test-secret" },
     stdio: ["ignore", "pipe", "inherit"],
   });
   await new Promise((resolve, reject) => {
