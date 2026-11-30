@@ -10,5 +10,7 @@ How: I followed a spec-driven process. For each feature I wrote a spec describin
 
 Limitations: A few parts of the JavaScript I don't fully understand, mainly the client side and the use of JSX. I am limited in my understanding of how and why should make certain design decisions within the UI.
 
+
 Jax:
 
+When using AI (Microsoft Copilot), I focused on implementation instead of design. All decisions about the design of the app were made by me, but the code implementation was often AI-generated with personal overhead. This looked like having requirements and design decisions ready, using AI-generated code as a starting point, reviewing the code, investigating where I didn’t understand parts of the code (because I am unfamiliar with js), then testing it in the app to ensure functionality. 
